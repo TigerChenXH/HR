@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}薪资结构 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-diagram-3"></i> 薪资结构</h2>
+    <div>
+        <a href="{% url 'salary:structure_create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus"></i> 创建薪资结构
+        </a>
+        <a href="{% url 'salary:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回首页
+        </a>
+    </div>
+</div>
+
+<!-- 薪资结构列表 -->
+<div class="card">
+    <div class="card-body">
+        {% if structures %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>结构名称</th>
+                            <th>基本工资</th>
+                            <th>住房补贴</th>
+                            <th>交通补贴</th>
+                            <th>餐费补贴</th>
+                            <th>通讯补贴</th>
+                            <th>绩效奖金比例</th>
+                            <th>加班倍率</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for structure in structures %}
+                        <tr>
+                            <td>{{ structure.name }}</td>
+                            <td>¥{{ structure.basic_salary|floatformat:2 }}</td>
+                            <td>¥{{ structure.housing_allowance|floatformat:2 }}</td>
+                            <td>¥{{ structure.transport_allowance|floatformat:2 }}</td>
+                            <td>¥{{ structure.meal_allowance|floatformat:2 }}</td>
+                            <td>¥{{ structure.communication_allowance|floatformat:2 }}</td>
+                            <td>{{ structure.performance_bonus_rate }}%</td>
+                            <td>{{ structure.overtime_rate }}倍</td>
+                            <td>
+                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="#" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-diagram-3 display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无薪资结构</p>
+                <a href="{% url 'salary:structure_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> 创建第一个薪资结构
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

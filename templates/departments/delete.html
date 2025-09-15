@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}删除部门 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-trash"></i> 删除部门</h2>
+    <a href="{% url 'departments:detail' department.pk %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回详情
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5><i class="bi bi-exclamation-triangle"></i> 确认删除</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>警告：</strong> 此操作不可撤销！删除部门将会：
+                    <ul class="mt-2 mb-0">
+                        <li>永久删除部门信息</li>
+                        <li>需要先处理部门下的员工和子部门</li>
+                    </ul>
+                </div>
+                
+                <div class="mb-4">
+                    <h6>即将删除的部门信息：</h6>
+                    <div class="border rounded p-3 bg-light">
+                        <div class="row mb-2">
+                            <div class="col-sm-3"><strong>部门名称：</strong></div>
+                            <div class="col-sm-9">{{ department.name }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-3"><strong>部门编码：</strong></div>
+                            <div class="col-sm-9">{{ department.code }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-3"><strong>员工数量：</strong></div>
+                            <div class="col-sm-9">{{ department.get_employee_count }} 人</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-3"><strong>子部门数：</strong></div>
+                            <div class="col-sm-9">{{ department.children.count }} 个</div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'departments:detail' department.pk %}" class="btn btn-secondary me-2">取消</a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> 确认删除
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-info-circle"></i> 删除条件</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-{% if department.get_employee_count == 0 %}check-circle text-success{% else %}x-circle text-danger{% endif %}"></i>
+                        部门下无员工
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-{% if department.children.count == 0 %}check-circle text-success{% else %}x-circle text-danger{% endif %}"></i>
+                        部门下无子部门
+                    </li>
+                </ul>
+                {% if department.get_employee_count > 0 or department.children.count > 0 %}
+                <div class="alert alert-warning">
+                    <small>请先处理部门下的员工和子部门后再删除。</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

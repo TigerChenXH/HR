@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}签到签退 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clock"></i> 签到签退</h2>
+    <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回考勤首页
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-clock-history"></i> 签到签退</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ form.as_p }}
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-clock"></i> 提交
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-calendar-day"></i> 今日记录</h5>
+            </div>
+            <div class="card-body">
+                {% if today_records %}
+                    {% for record in today_records %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-3 border rounded">
+                        <div>
+                            <span class="badge bg-{% if record.record_type == 'check_in' %}success{% else %}warning{% endif %} me-2">
+                                {{ record.get_record_type_display }}
+                            </span>
+                            <span class="text-muted">{{ record.time|time:"H:i:s" }}</span>
+                        </div>
+                        {% if record.location %}
+                        <small class="text-muted">{{ record.location }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-clock text-muted display-4"></i>
+                        <p class="text-muted mt-3">今日尚无考勤记录</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

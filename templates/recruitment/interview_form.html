@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-plus"></i> {{ title }}</h2>
+    <a href="{% url 'recruitment:application_detail' application.pk %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回申请详情
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> 申请信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>候选人：</strong></div>
+                    <div class="col-sm-9">{{ application.candidate.name }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>申请职位：</strong></div>
+                    <div class="col-sm-9">{{ application.position.title }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>所属部门：</strong></div>
+                    <div class="col-sm-9">{{ application.position.department.name }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="text-end">
+                        <a href="{% url 'recruitment:application_detail' application.pk %}" class="btn btn-secondary me-2">取消</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check"></i> 安排面试
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-info-circle"></i> 面试安排说明</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check text-success"></i> 选择合适的面试时间</li>
+                    <li><i class="bi bi-check text-success"></i> 确定面试类型和地点</li>
+                    <li><i class="bi bi-check text-success"></i> 添加面试备注</li>
+                    <li><i class="bi bi-check text-success"></i> 面试后及时提交反馈</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

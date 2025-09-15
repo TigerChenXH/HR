@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HR管理系统{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #764ba2;
+            --success-color: #48bb78;
+            --warning-color: #ed8936;
+            --danger-color: #f56565;
+            --info-color: #4299e1;
+            --light-bg: #f7fafc;
+            --card-bg: #ffffff;
+            --sidebar-bg: #2d3748;
+            --sidebar-hover: #4a5568;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #D17764 0%, #B85C4A 100%) !important;
+            box-shadow: var(--shadow-lg);
+            border: none;
+            padding: 1.25rem 0;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.75rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+        }
+
+        .navbar-brand i {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #ffffff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #D17764 0%, #A0553F 100%);
+            min-height: 100vh;
+            padding: 0;
+            box-shadow: var(--shadow-lg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        /* 侧边栏品牌区域 */
+        .sidebar-brand {
+            padding: 2rem 1.5rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+            text-decoration: none;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .brand-link:hover {
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .brand-link i {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #ffffff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 侧边栏用户信息 */
+        .user-info-sidebar {
+            margin-top: 1rem;
+        }
+
+        .user-dropdown-sidebar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #cbd5e0;
+            text-decoration: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .user-dropdown-sidebar:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .user-dropdown-sidebar i:first-child {
+            font-size: 1.2rem;
+        }
+
+        .user-dropdown-sidebar i:last-child {
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+
+        .sidebar .nav-link {
+            color: #cbd5e0;
+            padding: 0.875rem 1.5rem;
+            margin: 0.25rem 1rem;
+            border-radius: var(--border-radius-sm);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar .nav-link i {
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        .sidebar .nav-link:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+            color: white;
+            transform: translateX(4px);
+            border-left: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.15) 100%);
+            color: white;
+            font-weight: 600;
+            transform: translateX(8px);
+            border-left: 4px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .main-content {
+            padding: 2rem;
+            background-color: var(--light-bg);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .btn {
+            border-radius: var(--border-radius-sm);
+            font-weight: 500;
+            padding: 0.625rem 1.25rem;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #38a169);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #dd6b20);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #e53e3e);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--info-color), #3182ce);
+        }
+
+        .table {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            background-color: var(--card-bg);
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border: none;
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 1rem 1.25rem;
+        }
+
+        .table tbody td {
+            padding: 1rem 1.25rem;
+            border-color: var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .alert {
+            border-radius: var(--border-radius);
+            border: none;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .badge {
+            border-radius: 20px;
+            padding: 0.375rem 0.75rem;
+            font-weight: 500;
+        }
+
+        .user-info {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .dropdown-menu {
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--light-bg);
+            color: var(--primary-color);
+        }
+
+        /* 统计卡片特殊样式 */
+        .stats-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8fafc 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stats-card i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .stats-card h4 {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-card p {
+            color: var(--text-secondary);
+            margin: 0;
+            font-weight: 500;
+        }
+
+        /* 响应式优化 */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 76px;
+                left: -100%;
+                width: 280px;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+            
+            .sidebar.show {
+                left: 0;
+            }
+        }
+
+        /* 页面标题样式 */
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .page-title h2 {
+            margin: 0;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .page-title i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        /* 页脚样式 */
+        .footer {
+            background: linear-gradient(135deg, #F4E4E1 0%, #E8D0CB 100%);
+            color: #6B4E3D;
+            padding: 2rem 0 1rem;
+            margin-top: auto;
+            border-top: 1px solid rgba(209, 119, 100, 0.2);
+            position: relative;
+        }
+
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #D17764, #E8A598);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #8B6F47;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-links a:hover {
+            color: #D17764;
+            transform: translateY(-2px);
+        }
+
+        .footer-info {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            color: #8B6F47;
+        }
+
+        .footer-brand {
+            font-weight: 600;
+            color: #6B4E3D;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-brand i {
+            color: #D17764;
+            font-size: 1.2rem;
+        }
+
+        /* 主内容区域调整 */
+        .main-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+        }
+
+        /* 用户下拉菜单优化 */
+        .user-dropdown {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            padding: 0.75rem 1.25rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-dropdown:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .user-dropdown i {
+            font-size: 1.25rem;
+            background: linear-gradient(45deg, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-dropdown .dropdown-toggle::after {
+            margin-left: 0.75rem;
+            border-top-color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* 下拉菜单美化 */
+        .dropdown-menu {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            padding: 0.5rem 0;
+            margin-top: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #D17764 0%, #B85C4A 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .dropdown-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* 响应式页脚 */
+        @media (max-width: 768px) {
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .footer-links {
+                justify-content: center;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="content-wrapper">
+            <div class="container-fluid">
+                <div class="row">
+                    {% if user.is_authenticated %}
+                    <!-- 侧边栏 -->
+                    <div class="col-md-2 sidebar p-0">
+                        <!-- 品牌区域 -->
+                        <div class="sidebar-brand">
+                            <a href="{% url 'home' %}" class="brand-link">
+                                <i class="bi bi-building"></i>
+                                <span>HR管理系统</span>
+                            </a>
+                            <!-- 用户信息 -->
+                            <div class="user-info-sidebar">
+                                <div class="dropdown">
+                                    <a class="user-dropdown-sidebar" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-person-circle"></i>
+                                        <span>{{ user.get_full_name|default:user.username }}</span>
+                                        <i class="bi bi-chevron-down"></i>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        {% if user.employee %}
+                                        <li><a class="dropdown-item" href="{% url 'employees:detail' user.employee.pk %}">
+                                            <i class="bi bi-person"></i> 个人信息
+                                        </a></li>
+                                        {% endif %}
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" href="{% url 'logout' %}">
+                                            <i class="bi bi-box-arrow-right"></i> 退出登录
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                <div class="nav flex-column">
+                    <a class="nav-link {% if request.resolver_match.app_name == 'employees' %}active{% endif %}" 
+                       href="{% url 'employees:list' %}">
+                        <i class="bi bi-people"></i> 员工管理
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.app_name == 'departments' %}active{% endif %}" 
+                       href="{% url 'departments:list' %}">
+                        <i class="bi bi-diagram-3"></i> 部门管理
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}" 
+                       href="{% url 'attendance:dashboard' %}">
+                        <i class="bi bi-clock"></i> 考勤管理
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.app_name == 'salary' %}active{% endif %}" 
+                       href="{% url 'salary:dashboard' %}">
+                        <i class="bi bi-currency-dollar"></i> 薪资管理
+                    </a>
+                    {% if user.is_staff %}
+                    <a class="nav-link {% if request.resolver_match.app_name == 'recruitment' %}active{% endif %}" 
+                       href="{% url 'recruitment:dashboard' %}">
+                        <i class="bi bi-person-plus"></i> 招聘管理
+                    </a>
+                    {% endif %}
+                    
+                    <hr class="my-2">
+                    
+                    {% if user.is_staff %}
+                    <div class="nav-item">
+                        <span class="nav-link text-muted small">统计报表</span>
+                    </div>
+                    <a class="nav-link" href="{% url 'attendance:statistics' %}">
+                        <i class="bi bi-graph-up"></i> 考勤统计
+                    </a>
+                    <a class="nav-link" href="{% url 'salary:statistics' %}">
+                        <i class="bi bi-bar-chart"></i> 薪资统计
+                    </a>
+                    <a class="nav-link" href="{% url 'recruitment:statistics' %}">
+                        <i class="bi bi-pie-chart"></i> 招聘统计
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 主内容区域 -->
+            <div class="col-md-10 main-content">
+            {% else %}
+            <div class="col-12 main-content">
+            {% endif %}
+                <!-- 消息提示 -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                    <!-- 页面内容 -->
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="bi bi-building"></i>
+                    HR管理系统
+                </div>
+                
+                <div class="footer-links">
+                    <a href="#"><i class="bi bi-question-circle"></i> 帮助中心</a>
+                    <a href="#"><i class="bi bi-telephone"></i> 技术支持</a>
+                    <a href="#"><i class="bi bi-shield-check"></i> 隐私政策</a>
+                    <a href="#"><i class="bi bi-file-text"></i> 使用条款</a>
+                </div>
+                
+                <div class="footer-info">
+                    <div>&copy; 2024 HR管理系统. 版权所有</div>
+                    <div>技术支持: 企业信息化部门</div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- ECharts for advanced charts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

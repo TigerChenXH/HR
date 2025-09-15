@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}删除员工 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-trash"></i> 删除员工</h2>
+    <a href="{% url 'employees:detail' employee.pk %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回详情
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>警告：</strong>您确定要删除员工 <strong>{{ employee.name }}</strong> 吗？
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>员工编号：</strong>{{ employee.employee_id }}</p>
+                <p><strong>姓名：</strong>{{ employee.name }}</p>
+                <p><strong>部门：</strong>{{ employee.department.name }}</p>
+                <p><strong>职位：</strong>{{ employee.position }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>手机号码：</strong>{{ employee.phone }}</p>
+                <p><strong>邮箱：</strong>{{ employee.email }}</p>
+                <p><strong>入职日期：</strong>{{ employee.hire_date }}</p>
+                <p><strong>状态：</strong>{{ employee.get_status_display }}</p>
+            </div>
+        </div>
+        
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            删除操作将会：
+            <ul class="mb-0 mt-2">
+                <li>将员工状态设置为离职</li>
+                <li>禁用对应的用户账号</li>
+                <li>保留历史记录（考勤、薪资等）</li>
+            </ul>
+        </div>
+        
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            <div class="d-flex justify-content-end">
+                <a href="{% url 'employees:detail' employee.pk %}" class="btn btn-secondary me-2">取消</a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> 确认删除
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

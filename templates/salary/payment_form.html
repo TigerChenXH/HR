@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}发放薪资 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-cash"></i> 发放薪资</h2>
+    <a href="{% url 'salary:record_detail' record.pk %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回详情
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> 薪资发放信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 bg-light">
+                            <h6>员工信息</h6>
+                            <div class="mb-2"><strong>姓名：</strong> {{ record.employee.name }}</div>
+                            <div class="mb-2"><strong>员工编号：</strong> {{ record.employee.employee_id }}</div>
+                            <div class="mb-2"><strong>部门：</strong> {{ record.employee.department.name }}</div>
+                            <div><strong>职位：</strong> {{ record.employee.position }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 bg-light">
+                            <h6>薪资信息</h6>
+                            <div class="mb-2"><strong>年月：</strong> {{ record.year }}年{{ record.month }}月</div>
+                            <div class="mb-2"><strong>应发工资：</strong> ¥{{ record.gross_salary|floatformat:2 }}</div>
+                            <div class="mb-2"><strong>实发工资：</strong> <span class="text-success fs-5">¥{{ record.net_salary|floatformat:2 }}</span></div>
+                            <div><strong>状态：</strong> 
+                                <span class="badge bg-info">{{ record.get_status_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="text-end">
+                        <a href="{% url 'salary:record_detail' record.pk %}" class="btn btn-secondary me-2">取消</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-cash"></i> 确认发放
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-exclamation-triangle text-warning"></i> 注意事项</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        确认薪资计算无误
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        选择正确的发放方式
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        填写发放日期
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-exclamation-circle text-warning"></i>
+                        发放后状态将变为已发放
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

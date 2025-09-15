@@ -1,0 +1,38 @@
+<!-- 部门节点模板 -->
+<div class="department-node" style="margin-left: {{ level|add:0 }}rem;">
+    <div class="d-flex align-items-center justify-content-between border-bottom py-2">
+        <div class="d-flex align-items-center">
+            {% if dept.children.all %}
+                <i class="bi bi-folder text-warning me-2"></i>
+            {% else %}
+                <i class="bi bi-folder2 text-muted me-2"></i>
+            {% endif %}
+            <div>
+                <strong>{{ dept.name }}</strong>
+                <small class="text-muted">({{ dept.code }})</small>
+                {% if dept.manager %}
+                    <span class="badge bg-info ms-2">负责人: {{ dept.manager.get_full_name|default:dept.manager.username }}</span>
+                {% endif %}
+                <span class="badge bg-secondary ms-1">{{ dept.get_employee_count }} 人</span>
+            </div>
+        </div>
+        <div class="btn-group btn-group-sm">
+            <a href="{% url 'departments:detail' dept.pk %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-eye"></i>
+            </a>
+            <a href="{% url 'departments:edit' dept.pk %}" class="btn btn-outline-warning btn-sm">
+                <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'departments:delete' dept.pk %}" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 子部门 -->
+    {% for child in dept.children.all %}
+        {% if child.is_active %}
+            {% include 'departments/department_node.html' with dept=child level=level|add:1 %}
+        {% endif %}
+    {% endfor %}
+</div>

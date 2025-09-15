@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}候选人管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people"></i> 候选人管理</h2>
+    <div>
+        <a href="{% url 'recruitment:candidate_create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-person-plus"></i> 添加候选人
+        </a>
+        <a href="{% url 'recruitment:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回首页
+        </a>
+    </div>
+</div>
+
+<!-- 搜索条件 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" name="search" class="form-control" placeholder="搜索姓名、邮箱、电话、公司或职位" value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 候选人列表 -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>候选人</th>
+                            <th>联系方式</th>
+                            <th>当前职位</th>
+                            <th>期望薪资</th>
+                            <th>添加时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidate in page_obj %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ candidate.name }}</div>
+                                <div class="text-muted small">{{ candidate.current_company|default:"" }}</div>
+                            </td>
+                            <td>
+                                <div>{{ candidate.email }}</div>
+                                <div class="text-muted small">{{ candidate.phone }}</div>
+                            </td>
+                            <td>{{ candidate.current_position|default:"-" }}</td>
+                            <td>
+                                {% if candidate.expected_salary %}
+                                    ¥{{ candidate.expected_salary|floatformat:0 }}
+                                {% else %}
+                                    面议
+                                {% endif %}
+                            </td>
+                            <td>{{ candidate.created_at|date:"m-d" }}</td>
+                            <td>
+                                <a href="{% url 'recruitment:candidate_detail' candidate.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'recruitment:application_create' %}?candidate={{ candidate.pk }}" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-plus"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            {% with query_params="" %}
+                {% if request.GET.search %}&search={{ request.GET.search }}{% endif %}
+                {% include 'includes/pagination.html' with query_params=query_params %}
+            {% endwith %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-people display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无候选人信息</p>
+                <a href="{% url 'recruitment:candidate_create' %}" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i> 添加第一个候选人
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

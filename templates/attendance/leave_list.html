@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}请假管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-minus"></i> 请假管理</h2>
+    <div>
+        <a href="{% url 'attendance:leave_create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus"></i> 申请请假
+        </a>
+        <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回考勤首页
+        </a>
+    </div>
+</div>
+
+<!-- 请假申请列表 -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>请假类型</th>
+                            <th>开始日期</th>
+                            <th>结束日期</th>
+                            <th>天数</th>
+                            <th>状态</th>
+                            <th>申请时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for application in page_obj %}
+                        <tr>
+                            <td>{{ application.leave_type.name }}</td>
+                            <td>{{ application.start_date }}</td>
+                            <td>{{ application.end_date }}</td>
+                            <td>{{ application.days }}</td>
+                            <td>
+                                <span class="badge bg-{% if application.status == 'approved' %}success{% elif application.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                                    {{ application.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ application.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a href="{% url 'attendance:leave_detail' application.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            {% with query_params="" %}
+                {% include 'includes/pagination.html' with query_params=query_params %}
+            {% endwith %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-calendar-minus display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无请假申请</p>
+                <a href="{% url 'attendance:leave_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> 申请请假
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

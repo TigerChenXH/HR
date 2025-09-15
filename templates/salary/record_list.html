@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}薪资记录 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-ul"></i> 薪资记录</h2>
+    <div>
+        {% if user.is_staff %}
+        <a href="{% url 'salary:record_create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus"></i> 创建记录
+        </a>
+        <a href="{% url 'salary:export' %}" class="btn btn-success me-2">
+            <i class="bi bi-download"></i> 导出Excel
+        </a>
+        {% endif %}
+        <a href="{% url 'salary:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回首页
+        </a>
+    </div>
+</div>
+
+<!-- 筛选条件 -->
+{% if user.is_staff %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <select name="employee" class="form-select">
+                    <option value="">所有员工</option>
+                    {% for emp in employees %}
+                        <option value="{{ emp.id }}" {% if request.GET.employee == emp.id|stringformat:"s" %}selected{% endif %}>
+                            {{ emp.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="year" class="form-select">
+                    <option value="">所有年份</option>
+                    {% for year in years %}
+                        <option value="{{ year }}" {% if request.GET.year == year|stringformat:"s" %}selected{% endif %}>
+                            {{ year }}年
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="month" class="form-select">
+                    <option value="">所有月份</option>
+                    {% for month in months %}
+                        <option value="{{ month }}" {% if request.GET.month == month|stringformat:"s" %}selected{% endif %}>
+                            {{ month }}月
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">所有状态</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- 薪资记录列表 -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            {% if user.is_staff %}<th>员工</th>{% endif %}
+                            <th>年月</th>
+                            <th>基本工资</th>
+                            <th>应发工资</th>
+                            <th>实发工资</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in page_obj %}
+                        <tr>
+                            {% if user.is_staff %}
+                            <td>{{ record.employee.name }}</td>
+                            {% endif %}
+                            <td>{{ record.year }}年{{ record.month }}月</td>
+                            <td>¥{{ record.basic_salary|floatformat:2 }}</td>
+                            <td>¥{{ record.gross_salary|floatformat:2 }}</td>
+                            <td>¥{{ record.net_salary|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge bg-{% if record.status == 'paid' %}success{% elif record.status == 'approved' %}info{% elif record.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                    {{ record.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'salary:record_detail' record.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if user.is_staff %}
+                                <a href="{% url 'salary:record_edit' record.pk %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            {% with query_params="" %}
+                {% if request.GET.employee %}&employee={{ request.GET.employee }}{% endif %}
+                {% if request.GET.year %}&year={{ request.GET.year }}{% endif %}
+                {% if request.GET.month %}&month={{ request.GET.month }}{% endif %}
+                {% if request.GET.status %}&status={{ request.GET.status }}{% endif %}
+                {% include 'includes/pagination.html' with query_params=query_params %}
+            {% endwith %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-currency-dollar display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无薪资记录</p>
+                {% if user.is_staff %}
+                <a href="{% url 'salary:record_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> 创建第一条记录
+                </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

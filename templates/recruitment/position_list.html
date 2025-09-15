@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}职位管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-briefcase"></i> 职位管理</h2>
+    <div>
+        <a href="{% url 'recruitment:position_create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus"></i> 发布职位
+        </a>
+        <a href="{% url 'recruitment:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回首页
+        </a>
+    </div>
+</div>
+
+<!-- 筛选条件 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="搜索职位名称、描述或要求" value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="department" class="form-select">
+                    <option value="">所有部门</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if department_id == dept.id|stringformat:"s" %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">所有状态</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 职位列表 -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>职位名称</th>
+                            <th>部门</th>
+                            <th>薪资范围</th>
+                            <th>状态</th>
+                            <th>申请数</th>
+                            <th>发布时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for position in page_obj %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ position.title }}</div>
+                                <div class="text-muted small">{{ position.location }}</div>
+                            </td>
+                            <td>{{ position.department.name }}</td>
+                            <td>
+                                {% if position.salary_min and position.salary_max %}
+                                    ¥{{ position.salary_min|floatformat:0 }} - ¥{{ position.salary_max|floatformat:0 }}
+                                {% else %}
+                                    面议
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if position.status == 'published' %}success{% elif position.status == 'draft' %}secondary{% else %}warning{% endif %}">
+                                    {{ position.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ position.applications.count }}</span>
+                            </td>
+                            <td>{{ position.created_at|date:"m-d" }}</td>
+                            <td>
+                                <a href="{% url 'recruitment:position_detail' position.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'recruitment:position_edit' position.pk %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            {% with query_params="" %}
+                {% if request.GET.search %}&search={{ request.GET.search }}{% endif %}
+                {% if request.GET.department %}&department={{ request.GET.department }}{% endif %}
+                {% if request.GET.status %}&status={{ request.GET.status }}{% endif %}
+                {% include 'includes/pagination.html' with query_params=query_params %}
+            {% endwith %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-briefcase display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无职位信息</p>
+                <a href="{% url 'recruitment:position_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> 发布第一个职位
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

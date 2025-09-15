@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}招聘管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <i class="bi bi-person-plus"></i>
+    <h2>招聘管理</h2>
+    <div class="ms-auto">
+        <a href="{% url 'recruitment:position_create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus"></i> 发布职位
+        </a>
+        <a href="{% url 'recruitment:statistics' %}" class="btn btn-info">
+            <i class="bi bi-pie-chart"></i> 招聘统计
+        </a>
+    </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <i class="bi bi-briefcase text-primary"></i>
+            <h4 class="text-primary">{{ total_positions }}</h4>
+            <p>在招职位</p>
+            <a href="{% url 'recruitment:position_list' %}" class="btn btn-sm btn-outline-primary">查看详情</a>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <i class="bi bi-file-text text-success"></i>
+            <h4 class="text-success">{{ total_applications }}</h4>
+            <p>总申请数</p>
+            <a href="{% url 'recruitment:application_list' %}" class="btn btn-sm btn-outline-success">查看详情</a>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <i class="bi bi-calendar-check text-info"></i>
+            <h4 class="text-info">{{ pending_interviews }}</h4>
+            <p>待面试</p>
+            <a href="{% url 'recruitment:interview_list' %}" class="btn btn-sm btn-outline-info">查看详情</a>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <i class="bi bi-envelope text-warning"></i>
+            <h4 class="text-warning">{{ pending_offers }}</h4>
+            <p>待回复Offer</p>
+            <a href="{% url 'recruitment:application_list' %}?status=offer_sent" class="btn btn-sm btn-outline-warning">查看详情</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-clock-history"></i> 最近申请</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>候选人</th>
+                                    <th>职位</th>
+                                    <th>申请时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for application in recent_applications %}
+                                <tr>
+                                    <td>{{ application.candidate.name }}</td>
+                                    <td>{{ application.position.title }}</td>
+                                    <td>{{ application.created_at|date:"m-d H:i" }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if application.status == 'hired' %}success{% elif application.status == 'rejected' %}danger{% elif application.status == 'offer_sent' %}warning{% else %}info{% endif %}">
+                                            {{ application.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'recruitment:application_detail' application.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'recruitment:application_list' %}" class="btn btn-sm btn-outline-secondary">查看全部</a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">暂无申请记录</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-calendar-event"></i> 即将面试</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_interviews %}
+                    {% for interview in upcoming_interviews %}
+                    <div class="d-flex align-items-center mb-3 p-2 border rounded">
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">{{ interview.application.candidate.name }}</div>
+                            <div class="text-muted small">{{ interview.application.position.title }}</div>
+                            <div class="text-info small">
+                                <i class="bi bi-clock"></i> {{ interview.scheduled_time|date:"m-d H:i" }}
+                            </div>
+                        </div>
+                        <div>
+                            <a href="{% url 'recruitment:interview_detail' interview.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="text-end">
+                        <a href="{% url 'recruitment:interview_list' %}" class="btn btn-sm btn-outline-secondary">查看全部</a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">暂无面试安排</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-speedometer2"></i> 快速操作</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'recruitment:position_list' %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-briefcase"></i> 管理职位
+                    </a>
+                    <a href="{% url 'recruitment:candidate_list' %}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-people"></i> 管理候选人
+                    </a>
+                    <a href="{% url 'recruitment:statistics' %}" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-bar-chart"></i> 招聘统计
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

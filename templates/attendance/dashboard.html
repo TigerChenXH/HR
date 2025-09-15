@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}考勤管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <i class="bi bi-clock"></i>
+    <h2>考勤管理</h2>
+    <div class="ms-auto">
+        <a href="{% url 'attendance:check_in_out' %}" class="btn btn-primary me-2">
+            <i class="bi bi-clock-history"></i> 签到签退
+        </a>
+        {% if user.is_staff %}
+        <a href="{% url 'attendance:statistics' %}" class="btn btn-info">
+            <i class="bi bi-bar-chart"></i> 统计报表
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 今日考勤状态 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-calendar-day"></i> 今日考勤</h5>
+            </div>
+            <div class="card-body">
+                {% if today_records %}
+                    {% for record in today_records %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-{% if record.record_type == 'check_in' %}success{% else %}warning{% endif %}">
+                            {{ record.get_record_type_display }}
+                        </span>
+                        <span>{{ record.time|time:"H:i" }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-clock text-muted display-4"></i>
+                        <p class="text-muted mt-2">今日尚未签到</p>
+                        <a href="{% url 'attendance:check_in_out' %}" class="btn btn-primary">
+                            <i class="bi bi-clock"></i> 立即签到
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-calendar-month"></i> 本月统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="text-primary">{{ work_days }}</h3>
+                        <small class="text-muted">出勤天数</small>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-success">{{ pending_leaves }}</h3>
+                        <small class="text-muted">待审请假</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快捷操作 -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-clock-history display-4 text-primary"></i>
+                <h5 class="card-title mt-3">考勤记录</h5>
+                <p class="card-text">查看我的考勤记录</p>
+                <a href="{% url 'attendance:records' %}" class="btn btn-primary">查看记录</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-calendar-minus display-4 text-warning"></i>
+                <h5 class="card-title mt-3">请假申请</h5>
+                <p class="card-text">申请和管理请假</p>
+                <a href="{% url 'attendance:leave_list' %}" class="btn btn-warning">请假管理</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-clock-fill display-4 text-info"></i>
+                <h5 class="card-title mt-3">加班申请</h5>
+                <p class="card-text">申请和管理加班</p>
+                <a href="{% url 'attendance:overtime_list' %}" class="btn btn-info">加班管理</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-person-check display-4 text-success"></i>
+                <h5 class="card-title mt-3">签到签退</h5>
+                <p class="card-text">每日签到签退</p>
+                <a href="{% url 'attendance:check_in_out' %}" class="btn btn-success">立即签到</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

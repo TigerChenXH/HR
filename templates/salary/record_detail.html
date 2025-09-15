@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}薪资详情 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-receipt"></i> {{ record.employee.name }} - {{ record.year }}年{{ record.month }}月薪资</h2>
+    <div>
+        {% if user.is_staff %}
+        <a href="{% url 'salary:record_edit' record.pk %}" class="btn btn-warning me-2">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <a href="{% url 'salary:record_calculate' record.pk %}" class="btn btn-info me-2">
+            <i class="bi bi-calculator"></i> 重新计算
+        </a>
+        {% if record.status == 'approved' and not record.salarypayment %}
+        <a href="{% url 'salary:payment_create' record.pk %}" class="btn btn-success me-2">
+            <i class="bi bi-cash"></i> 发放薪资
+        </a>
+        {% endif %}
+        {% endif %}
+        <a href="{% url 'salary:record_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> 薪资明细</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-success">收入项目</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td>基本工资：</td>
+                                <td class="text-end">¥{{ record.basic_salary|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>住房补贴：</td>
+                                <td class="text-end">¥{{ record.housing_allowance|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>交通补贴：</td>
+                                <td class="text-end">¥{{ record.transport_allowance|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>餐费补贴：</td>
+                                <td class="text-end">¥{{ record.meal_allowance|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>通讯补贴：</td>
+                                <td class="text-end">¥{{ record.communication_allowance|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>绩效奖金：</td>
+                                <td class="text-end">¥{{ record.performance_bonus|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>加班费：</td>
+                                <td class="text-end">¥{{ record.overtime_pay|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>其他奖金：</td>
+                                <td class="text-end">¥{{ record.other_bonus|floatformat:2 }}</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td><strong>应发工资：</strong></td>
+                                <td class="text-end"><strong>¥{{ record.gross_salary|floatformat:2 }}</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-danger">扣除项目</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td>社会保险：</td>
+                                <td class="text-end">¥{{ record.social_insurance|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>住房公积金：</td>
+                                <td class="text-end">¥{{ record.housing_fund|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>个人所得税：</td>
+                                <td class="text-end">¥{{ record.income_tax|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>其他扣除：</td>
+                                <td class="text-end">¥{{ record.other_deduction|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">&nbsp;</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">&nbsp;</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">&nbsp;</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">&nbsp;</td>
+                            </tr>
+                            <tr class="table-primary">
+                                <td><strong>实发工资：</strong></td>
+                                <td class="text-end"><strong>¥{{ record.net_salary|floatformat:2 }}</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if record.notes %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-chat-text"></i> 备注说明</h6>
+            </div>
+            <div class="card-body">
+                {{ record.notes|linebreaks }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-person-badge"></i> 员工信息</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>姓名：</strong> {{ record.employee.name }}
+                </div>
+                <div class="mb-2">
+                    <strong>员工编号：</strong> {{ record.employee.employee_id }}
+                </div>
+                <div class="mb-2">
+                    <strong>部门：</strong> {{ record.employee.department.name }}
+                </div>
+                <div class="mb-2">
+                    <strong>职位：</strong> {{ record.employee.position }}
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-clock-history"></i> 记录信息</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>状态：</strong>
+                    <span class="badge bg-{% if record.status == 'paid' %}success{% elif record.status == 'approved' %}info{% elif record.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                        {{ record.get_status_display }}
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <strong>创建时间：</strong> {{ record.created_at|date:"Y-m-d H:i" }}
+                </div>
+                <div class="mb-2">
+                    <strong>更新时间：</strong> {{ record.updated_at|date:"Y-m-d H:i" }}
+                </div>
+                {% if record.overtime_hours %}
+                <div class="mb-2">
+                    <strong>加班时长：</strong> {{ record.overtime_hours }} 小时
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if record.salarypayment %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-cash"></i> 发放信息</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>发放方式：</strong> {{ record.salarypayment.get_payment_method_display }}
+                </div>
+                <div class="mb-2">
+                    <strong>发放时间：</strong> {{ record.salarypayment.payment_date|date:"Y-m-d" }}
+                </div>
+                {% if record.salarypayment.notes %}
+                <div class="mb-2">
+                    <strong>发放备注：</strong> {{ record.salarypayment.notes }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

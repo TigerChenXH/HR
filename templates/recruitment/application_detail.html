@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}申请详情 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-text"></i> 申请详情</h2>
+    <div>
+        {% if application.status == 'applied' %}
+        <a href="{% url 'recruitment:interview_create' application.pk %}" class="btn btn-success me-2">
+            <i class="bi bi-calendar-plus"></i> 安排面试
+        </a>
+        {% endif %}
+        {% if application.status == 'interviewed' %}
+        <a href="{% url 'recruitment:offer_create' application.pk %}" class="btn btn-warning me-2">
+            <i class="bi bi-envelope"></i> 发送Offer
+        </a>
+        {% endif %}
+        <a href="{% url 'recruitment:application_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> 申请信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>候选人：</strong></div>
+                    <div class="col-sm-9">
+                        <a href="{% url 'recruitment:candidate_detail' application.candidate.pk %}">
+                            {{ application.candidate.name }}
+                        </a>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>申请职位：</strong></div>
+                    <div class="col-sm-9">
+                        <a href="{% url 'recruitment:position_detail' application.position.pk %}">
+                            {{ application.position.title }}
+                        </a>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>所属部门：</strong></div>
+                    <div class="col-sm-9">{{ application.position.department.name }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>申请时间：</strong></div>
+                    <div class="col-sm-9">{{ application.created_at|date:"Y-m-d H:i" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>当前状态：</strong></div>
+                    <div class="col-sm-9">
+                        <span class="badge bg-{% if application.status == 'hired' %}success{% elif application.status == 'rejected' %}danger{% elif application.status == 'offer_sent' %}warning{% else %}info{% endif %} fs-6">
+                            {{ application.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                {% if application.cover_letter %}
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>求职信：</strong></div>
+                    <div class="col-sm-9">{{ application.cover_letter|linebreaks }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 候选人详细信息 -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="bi bi-person"></i> 候选人信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>邮箱：</strong></div>
+                    <div class="col-sm-9">{{ application.candidate.email }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>电话：</strong></div>
+                    <div class="col-sm-9">{{ application.candidate.phone }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>当前公司：</strong></div>
+                    <div class="col-sm-9">{{ application.candidate.current_company|default:"-" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>当前职位：</strong></div>
+                    <div class="col-sm-9">{{ application.candidate.current_position|default:"-" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>工作经验：</strong></div>
+                    <div class="col-sm-9">{{ application.candidate.years_of_experience }}年</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>期望薪资：</strong></div>
+                    <div class="col-sm-9">
+                        {% if application.candidate.expected_salary %}
+                            ¥{{ application.candidate.expected_salary|floatformat:0 }}
+                        {% else %}
+                            面议
+                        {% endif %}
+                    </div>
+                </div>
+                {% if application.candidate.resume %}
+                <div class="row mb-2">
+                    <div class="col-sm-3"><strong>简历：</strong></div>
+                    <div class="col-sm-9">
+                        <a href="{{ application.candidate.resume.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                            <i class="bi bi-file-earmark-pdf"></i> 查看简历
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-briefcase"></i> 职位信息</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>职位：</strong> {{ application.position.title }}
+                </div>
+                <div class="mb-2">
+                    <strong>部门：</strong> {{ application.position.department.name }}
+                </div>
+                <div class="mb-2">
+                    <strong>地点：</strong> {{ application.position.location }}
+                </div>
+                <div class="mb-2">
+                    <strong>薪资：</strong>
+                    {% if application.position.salary_min and application.position.salary_max %}
+                        ¥{{ application.position.salary_min|floatformat:0 }} - ¥{{ application.position.salary_max|floatformat:0 }}
+                    {% else %}
+                        面议
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if application.offer %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-envelope"></i> Offer信息</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>薪资：</strong> ¥{{ application.offer.salary|floatformat:0 }}
+                </div>
+                <div class="mb-2">
+                    <strong>入职时间：</strong> {{ application.offer.start_date|date:"Y-m-d" }}
+                </div>
+                <div class="mb-2">
+                    <strong>状态：</strong>
+                    <span class="badge bg-{% if application.offer.status == 'accepted' %}success{% elif application.offer.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                        {{ application.offer.get_status_display }}
+                    </span>
+                </div>
+                {% if application.offer.expires_at %}
+                <div class="mb-2">
+                    <strong>截止时间：</strong> {{ application.offer.expires_at|date:"Y-m-d" }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 面试记录 -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5><i class="bi bi-calendar-check"></i> 面试记录 ({{ interviews.count }})</h5>
+    </div>
+    <div class="card-body">
+        {% if interviews %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>面试时间</th>
+                            <th>面试官</th>
+                            <th>状态</th>
+                            <th>评分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for interview in interviews %}
+                        <tr>
+                            <td>{{ interview.scheduled_time|date:"Y-m-d H:i" }}</td>
+                            <td>{{ interview.interviewer.get_full_name|default:interview.interviewer.username }}</td>
+                            <td>
+                                <span class="badge bg-{% if interview.status == 'completed' %}success{% elif interview.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                    {{ interview.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if interview.score %}
+                                    {{ interview.score }}/10
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'recruitment:interview_detail' interview.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if interview.status == 'scheduled' %}
+                                <a href="{% url 'recruitment:interview_feedback' interview.pk %}" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-chat-text"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-3">
+                <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-2">暂无面试记录</p>
+                {% if application.status == 'applied' %}
+                <a href="{% url 'recruitment:interview_create' application.pk %}" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus"></i> 安排第一次面试
+                </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

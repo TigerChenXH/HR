@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}部门管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-diagram-3"></i> 部门管理</h2>
+    <a href="{% url 'departments:create' %}" class="btn btn-primary">
+        <i class="bi bi-plus"></i> 创建部门
+    </a>
+</div>
+
+<!-- 搜索 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" class="form-control" name="search" value="{{ search }}" 
+                       placeholder="搜索部门名称、编码、描述...">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> 搜索
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 部门树形结构 -->
+<div class="card">
+    <div class="card-body">
+        {% if departments %}
+            <div class="department-tree">
+                {% for department in departments %}
+                    {% include 'departments/department_node.html' with dept=department level=0 %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-diagram-3 display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无部门数据</p>
+                <a href="{% url 'departments:create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> 创建第一个部门
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 部门统计图表 -->
+{% if departments %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h5><i class="bi bi-pie-chart"></i> 部门人员分布</h5>
+    </div>
+    <div class="card-body">
+        <div id="departmentChart" style="height: 400px;"></div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if departments %}
+<script>
+// 部门人员分布图表
+fetch('{% url "departments:tree_data" %}')
+    .then(response => response.json())
+    .then(data => {
+        const chart = echarts.init(document.getElementById('departmentChart'));
+        const option = {
+            title: {
+                text: '部门人员分布',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b} : {c} ({d}%)'
+            },
+            series: [
+                {
+                    name: '部门人员',
+                    type: 'pie',
+                    radius: '50%',
+                    data: data.data.map(item => ({
+                        value: item.value,
+                        name: item.name
+                    })),
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }
+            ]
+        };
+        chart.setOption(option);
+        
+        // 响应式
+        window.addEventListener('resize', function() {
+            chart.resize();
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

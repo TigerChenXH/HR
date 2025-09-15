@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-upload"></i> {{ title }}</h2>
+    <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回列表
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            <strong>导入说明：</strong>
+            <ul class="mb-0 mt-2">
+                <li>请使用Excel格式文件（.xlsx或.xls）</li>
+                <li>文件格式：员工编号、姓名、性别、出生日期、手机号码、邮箱、身份证号、部门、职位、入职日期、员工状态、基本工资</li>
+                <li>性别请填写"男"或"女"</li>
+                <li>日期格式：YYYY-MM-DD</li>
+                <li>部门名称必须在系统中已存在</li>
+            </ul>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form|crispy }}
+            
+            <div class="d-flex justify-content-end mt-4">
+                <a href="{% url 'employees:list' %}" class="btn btn-secondary me-2">取消</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-upload"></i> 开始导入
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

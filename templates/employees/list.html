@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}员工管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <i class="bi bi-people"></i>
+    <h2>员工管理</h2>
+    <div class="ms-auto">
+        {% if user.is_staff %}
+        <a href="{% url 'employees:create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus"></i> 添加员工
+        </a>
+        <a href="{% url 'employees:import' %}" class="btn btn-success me-2">
+            <i class="bi bi-upload"></i> 导入员工
+        </a>
+        <a href="{% url 'employees:export' %}" class="btn btn-info">
+            <i class="bi bi-download"></i> 导出员工
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 搜索和筛选 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search" value="{{ search }}" 
+                       placeholder="搜索员工姓名、编号、手机号...">
+            </div>
+            <div class="col-md-3">
+                <select name="department" class="form-select">
+                    <option value="">所有部门</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if department_id == dept.id|stringformat:"s" %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">所有状态</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> 搜索
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 员工列表 -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>员工编号</th>
+                            <th>姓名</th>
+                            <th>部门</th>
+                            <th>职位</th>
+                            <th>手机号码</th>
+                            <th>状态</th>
+                            <th>入职日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in page_obj %}
+                        <tr>
+                            <td>{{ employee.employee_id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if employee.avatar %}
+                                        <img src="{{ employee.avatar.url }}" class="rounded-circle me-2" 
+                                             width="32" height="32" alt="头像">
+                                    {% else %}
+                                        <div class="bg-secondary rounded-circle me-2 d-flex align-items-center justify-content-center" 
+                                             style="width: 32px; height: 32px;">
+                                            <i class="bi bi-person text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                    {{ employee.name }}
+                                </div>
+                            </td>
+                            <td>{{ employee.department.name }}</td>
+                            <td>{{ employee.position }}</td>
+                            <td>{{ employee.phone }}</td>
+                            <td>
+                                <span class="badge bg-{% if employee.status == 'regular' %}success{% elif employee.status == 'probation' %}warning{% else %}info{% endif %}">
+                                    {{ employee.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ employee.hire_date }}</td>
+                            <td>
+                                {% if employee.pk %}
+                                <a href="{% url 'employees:detail' employee.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'employees:edit' employee.pk %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% else %}
+                                <span class="text-muted">无效记录</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页信息 -->
+            {% if page_obj %}
+                <div class="pagination-info">
+                    显示第 <strong>{{ page_obj.start_index }}</strong> 到 <strong>{{ page_obj.end_index }}</strong> 条记录，
+                    共 <strong>{{ page_obj.paginator.count }}</strong> 条记录
+                </div>
+            {% endif %}
+            
+            <!-- 分页 -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="员工列表分页">
+                    <ul class="pagination">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}{% if department_id %}&department={{ department_id }}{% endif %}{% if status %}&status={{ status }}{% endif %}" title="首页">
+                                    <i class="bi bi-chevron-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if department_id %}&department={{ department_id }}{% endif %}{% if status %}&status={{ status }}{% endif %}" title="上一页">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="bi bi-chevron-double-left"></i></span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if department_id %}&department={{ department_id }}{% endif %}{% if status %}&status={{ status }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% elif num == 1 or num == page_obj.paginator.num_pages %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if department_id %}&department={{ department_id }}{% endif %}{% if status %}&status={{ status }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% elif num == page_obj.number|add:'-4' or num == page_obj.number|add:'4' %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if department_id %}&department={{ department_id }}{% endif %}{% if status %}&status={{ status }}{% endif %}" title="下一页">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if department_id %}&department={{ department_id }}{% endif %}{% if status %}&status={{ status }}{% endif %}" title="末页">
+                                    <i class="bi bi-chevron-double-right"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="bi bi-chevron-double-right"></i></span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-people display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无员工数据</p>
+                <a href="{% url 'employees:create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> 添加第一个员工
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

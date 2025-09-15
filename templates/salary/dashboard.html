@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}薪资管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <i class="bi bi-currency-dollar"></i>
+    <h2>薪资管理</h2>
+    <div class="ms-auto">
+        {% if user.is_staff %}
+        <a href="{% url 'salary:record_create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus"></i> 创建薪资记录
+        </a>
+        <a href="{% url 'salary:statistics' %}" class="btn btn-info">
+            <i class="bi bi-bar-chart"></i> 薪资统计
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 薪资概览 -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <i class="bi bi-currency-dollar text-success"></i>
+            <h4 class="text-success">¥{{ total_gross|floatformat:2 }}</h4>
+            <p>{{ current_year }}年应发总额</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <i class="bi bi-wallet2 text-primary"></i>
+            <h4 class="text-primary">¥{{ total_net|floatformat:2 }}</h4>
+            <p>{{ current_year }}年实发总额</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <i class="bi bi-receipt text-warning"></i>
+            <h4 class="text-warning">¥{{ total_tax|floatformat:2 }}</h4>
+            <p>{{ current_year }}年个税总额</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <i class="bi bi-calendar-month text-info"></i>
+            <h4 class="text-info">{{ recent_records.count }}</h4>
+            <p>薪资记录数</p>
+        </div>
+    </div>
+</div>
+
+<!-- 最近薪资记录 -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-clock-history"></i> 最近薪资记录</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_records %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>年月</th>
+                                    <th>应发工资</th>
+                                    <th>实发工资</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in recent_records %}
+                                <tr>
+                                    <td>{{ record.year }}年{{ record.month }}月</td>
+                                    <td>¥{{ record.gross_salary|floatformat:2 }}</td>
+                                    <td>¥{{ record.net_salary|floatformat:2 }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if record.status == 'paid' %}success{% elif record.status == 'approved' %}info{% elif record.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                            {{ record.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'salary:record_detail' record.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'salary:record_list' %}" class="btn btn-outline-primary">
+                            查看全部记录
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-currency-dollar display-1 text-muted"></i>
+                        <p class="text-muted mt-3">暂无薪资记录</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-list-check"></i> 快捷操作</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'salary:record_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-list"></i> 查看薪资记录
+                    </a>
+                    {% if user.is_staff %}
+                    <a href="{% url 'salary:structure_list' %}" class="btn btn-outline-info">
+                        <i class="bi bi-diagram-3"></i> 薪资结构管理
+                    </a>
+                    <a href="{% url 'salary:export' %}" class="btn btn-outline-success">
+                        <i class="bi bi-download"></i> 导出薪资报表
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-info-circle"></i> 薪资说明</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check text-success"></i> 每月15日发放上月薪资</li>
+                    <li><i class="bi bi-check text-success"></i> 薪资包含基本工资和各项补贴</li>
+                    <li><i class="bi bi-check text-success"></i> 自动计算个税和社保</li>
+                    <li><i class="bi bi-check text-success"></i> 加班费按实际工时计算</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

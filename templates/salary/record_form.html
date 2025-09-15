@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-currency-dollar"></i> {{ title }}</h2>
+    <a href="{% url 'salary:record_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回列表
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="text-end">
+                        <a href="{% url 'salary:record_list' %}" class="btn btn-secondary me-2">取消</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check"></i> 保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-info-circle"></i> 填写说明</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check text-success"></i> 选择员工和薪资结构</li>
+                    <li><i class="bi bi-check text-success"></i> 系统自动计算各项金额</li>
+                    <li><i class="bi bi-check text-success"></i> 可手动调整绩效奖金</li>
+                    <li><i class="bi bi-check text-success"></i> 保存后可重新计算</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

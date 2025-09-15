@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}面试管理 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-check"></i> 面试管理</h2>
+    <a href="{% url 'recruitment:dashboard' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回首页
+    </a>
+</div>
+
+<!-- 筛选条件 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <select name="status" class="form-select">
+                    <option value="">所有状态</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 面试列表 -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>候选人</th>
+                            <th>职位</th>
+                            <th>面试时间</th>
+                            <th>面试官</th>
+                            <th>状态</th>
+                            <th>评分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for interview in page_obj %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ interview.application.candidate.name }}</div>
+                                <div class="text-muted small">{{ interview.application.candidate.email }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold">{{ interview.application.position.title }}</div>
+                                <div class="text-muted small">{{ interview.application.position.department.name }}</div>
+                            </td>
+                            <td>{{ interview.scheduled_time|date:"Y-m-d H:i" }}</td>
+                            <td>{{ interview.interviewer.get_full_name|default:interview.interviewer.username }}</td>
+                            <td>
+                                <span class="badge bg-{% if interview.status == 'completed' %}success{% elif interview.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                    {{ interview.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if interview.score %}
+                                    <span class="badge bg-{% if interview.score >= 8 %}success{% elif interview.score >= 6 %}warning{% else %}danger{% endif %}">
+                                        {{ interview.score }}/10
+                                    </span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'recruitment:interview_detail' interview.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if interview.status == 'scheduled' %}
+                                <a href="{% url 'recruitment:interview_feedback' interview.pk %}" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-chat-text"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            {% with query_params="" %}
+                {% if request.GET.status %}&status={{ request.GET.status }}{% endif %}
+                {% include 'includes/pagination.html' with query_params=query_params %}
+            {% endwith %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-calendar-check display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无面试记录</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ department.name }} - 部门详情 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-building"></i> {{ department.name }}</h2>
+    <div>
+        <a href="{% url 'departments:edit' department.pk %}" class="btn btn-warning me-2">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <a href="{% url 'departments:delete' department.pk %}" class="btn btn-danger me-2">
+            <i class="bi bi-trash"></i> 删除
+        </a>
+        <a href="{% url 'departments:list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> 部门信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>部门名称：</strong></div>
+                    <div class="col-sm-9">{{ department.name }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>部门编码：</strong></div>
+                    <div class="col-sm-9">{{ department.code }}</div>
+                </div>
+                {% if department.parent %}
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>上级部门：</strong></div>
+                    <div class="col-sm-9">
+                        <a href="{% url 'departments:detail' department.parent.pk %}">{{ department.parent.name }}</a>
+                    </div>
+                </div>
+                {% endif %}
+                {% if department.manager %}
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>部门负责人：</strong></div>
+                    <div class="col-sm-9">{{ department.manager.get_full_name|default:department.manager.username }}</div>
+                </div>
+                {% endif %}
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>部门描述：</strong></div>
+                    <div class="col-sm-9">{{ department.description|default:"-" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>员工数量：</strong></div>
+                    <div class="col-sm-9">{{ employee_count }} 人</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>创建时间：</strong></div>
+                    <div class="col-sm-9">{{ department.created_at|date:"Y-m-d H:i" }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if children %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="bi bi-diagram-3"></i> 子部门</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>部门名称</th>
+                                <th>部门编码</th>
+                                <th>负责人</th>
+                                <th>员工数量</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for child in children %}
+                            <tr>
+                                <td>{{ child.name }}</td>
+                                <td>{{ child.code }}</td>
+                                <td>{{ child.manager.get_full_name|default:child.manager.username|default:"-" }}</td>
+                                <td>{{ child.get_employee_count }} 人</td>
+                                <td>
+                                    <a href="{% url 'departments:detail' child.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-bar-chart"></i> 部门统计</h6>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <h3 class="text-primary">{{ employee_count }}</h3>
+                    <small class="text-muted">总员工数</small>
+                </div>
+                <div class="mb-3">
+                    <h3 class="text-success">{{ children.count }}</h3>
+                    <small class="text-muted">子部门数</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-plus-circle"></i> 快捷操作</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'departments:create' %}?parent={{ department.pk }}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus"></i> 添加子部门
+                    </a>
+                    <a href="{% url 'employees:create' %}?department={{ department.pk }}" class="btn btn-outline-success">
+                        <i class="bi bi-person-plus"></i> 添加员工
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

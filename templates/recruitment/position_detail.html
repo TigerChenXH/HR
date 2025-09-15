@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ position.title }} - 职位详情 - HR管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-briefcase"></i> {{ position.title }}</h2>
+    <div>
+        <a href="{% url 'recruitment:position_edit' position.pk %}" class="btn btn-warning me-2">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <a href="{% url 'recruitment:position_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> 职位信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>职位名称：</strong></div>
+                    <div class="col-sm-9">{{ position.title }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>所属部门：</strong></div>
+                    <div class="col-sm-9">{{ position.department.name }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>工作地点：</strong></div>
+                    <div class="col-sm-9">{{ position.location }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>薪资范围：</strong></div>
+                    <div class="col-sm-9">
+                        {% if position.salary_min and position.salary_max %}
+                            ¥{{ position.salary_min|floatformat:0 }} - ¥{{ position.salary_max|floatformat:0 }}
+                        {% else %}
+                            面议
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>工作类型：</strong></div>
+                    <div class="col-sm-9">{{ position.get_employment_type_display }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>经验要求：</strong></div>
+                    <div class="col-sm-9">{{ position.experience_required }}年</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>学历要求：</strong></div>
+                    <div class="col-sm-9">{{ position.get_education_required_display }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>状态：</strong></div>
+                    <div class="col-sm-9">
+                        <span class="badge bg-{% if position.status == 'published' %}success{% elif position.status == 'draft' %}secondary{% else %}warning{% endif %}">
+                            {{ position.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="bi bi-file-text"></i> 职位描述</h5>
+            </div>
+            <div class="card-body">
+                {{ position.description|linebreaks }}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="bi bi-list-check"></i> 任职要求</h5>
+            </div>
+            <div class="card-body">
+                {{ position.requirements|linebreaks }}
+            </div>
+        </div>
+
+        {% if position.benefits %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="bi bi-gift"></i> 福利待遇</h5>
+            </div>
+            <div class="card-body">
+                {{ position.benefits|linebreaks }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-bar-chart"></i> 招聘统计</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h4 class="text-primary">{{ applications.count }}</h4>
+                            <small class="text-muted">总申请数</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">{{ applications|length }}</h4>
+                        <small class="text-muted">有效申请</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-person-badge"></i> 发布信息</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>发布人：</strong> {{ position.recruiter.get_full_name|default:position.recruiter.username }}
+                </div>
+                <div class="mb-2">
+                    <strong>发布时间：</strong> {{ position.created_at|date:"Y-m-d H:i" }}
+                </div>
+                <div class="mb-2">
+                    <strong>更新时间：</strong> {{ position.updated_at|date:"Y-m-d H:i" }}
+                </div>
+                {% if position.deadline %}
+                <div class="mb-2">
+                    <strong>截止时间：</strong> {{ position.deadline|date:"Y-m-d" }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 申请列表 -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5><i class="bi bi-people"></i> 申请列表 ({{ applications.count }})</h5>
+    </div>
+    <div class="card-body">
+        {% if applications %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>候选人</th>
+                            <th>联系方式</th>
+                            <th>申请时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for application in applications %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ application.candidate.name }}</div>
+                                <div class="text-muted small">{{ application.candidate.current_position|default:"" }}</div>
+                            </td>
+                            <td>
+                                <div>{{ application.candidate.email }}</div>
+                                <div class="text-muted small">{{ application.candidate.phone }}</div>
+                            </td>
+                            <td>{{ application.created_at|date:"m-d H:i" }}</td>
+                            <td>
+                                <span class="badge bg-{% if application.status == 'hired' %}success{% elif application.status == 'rejected' %}danger{% elif application.status == 'offer_sent' %}warning{% else %}info{% endif %}">
+                                    {{ application.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'recruitment:application_detail' application.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if application.status == 'applied' %}
+                                <a href="{% url 'recruitment:interview_create' application.pk %}" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-calendar-plus"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-3">
+                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-2">暂无申请记录</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
